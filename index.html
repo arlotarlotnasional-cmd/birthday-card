@@ -403,10 +403,10 @@
           <span class="upload-hint">Foto diproses di browser perangkat ini saja, tidak dikirim ke server.</span>
         </div>
         <div class="memory-grid" id="memoryGrid">
-          <article class="memory-card reveal-on-scroll visible" style="--tilt:-1.5deg"><div class="memory-picture"><img src="/salman/foto1.jpg" alt="Kenangan spesial pertama" loading="lazy" decoding="async" data-fallback="🌷"></div><div class="memory-caption"><strong>Little Happy Things</strong><small>Hal sederhana yang bikin bahagia ♡</small></div></article>
-          <article class="memory-card reveal-on-scroll visible" style="--tilt:1.2deg"><div class="memory-picture"><img src="/salman/foto2.jpg" alt="Kenangan spesial kedua" loading="lazy" decoding="async" data-fallback="🧸"></div><div class="memory-caption"><strong>Sweetest Moments</strong><small>Kenangan manis yang selalu hangat ✨</small></div></article>
-          <article class="memory-card reveal-on-scroll visible" style="--tilt:-.8deg"><div class="memory-picture"><img src="/salman/foto3.jpg" alt="Kenangan spesial ketiga" loading="lazy" decoding="async" data-fallback="🎀"></div><div class="memory-caption"><strong>Forever Favorite</strong><small>One of my favorite chapters 💞</small></div></article>
-          <article class="memory-card reveal-on-scroll visible" style="--tilt:1deg"><div class="memory-picture"><img src="/salman/foto4.jpg" alt="Kenangan spesial keempat" loading="lazy" decoding="async" data-fallback="💗"></div><div class="memory-caption"><strong>Favorite Chapter</strong><small>Satu lagi cerita yang ingin disimpan ✨</small></div></article>
+          <article class="memory-card reveal-on-scroll visible" style="--tilt:-1.5deg"><div class="memory-picture"><img src="./salman/foto1.jpg" alt="Kenangan spesial pertama" loading="lazy" decoding="async" data-fallback="🌷"></div><div class="memory-caption"><strong>Little Happy Things</strong><small>Hal sederhana yang bikin bahagia ♡</small></div></article>
+          <article class="memory-card reveal-on-scroll visible" style="--tilt:1.2deg"><div class="memory-picture"><img src="./salman/foto2.jpg" alt="Kenangan spesial kedua" loading="lazy" decoding="async" data-fallback="🧸"></div><div class="memory-caption"><strong>Sweetest Moments</strong><small>Kenangan manis yang selalu hangat ✨</small></div></article>
+          <article class="memory-card reveal-on-scroll visible" style="--tilt:-.8deg"><div class="memory-picture"><img src="./salman/foto3.jpg" alt="Kenangan spesial ketiga" loading="lazy" decoding="async" data-fallback="🎀"></div><div class="memory-caption"><strong>Forever Favorite</strong><small>One of my favorite chapters 💞</small></div></article>
+          <article class="memory-card reveal-on-scroll visible" style="--tilt:1deg"><div class="memory-picture"><img src="./salman/foto4.jpg" alt="Kenangan spesial keempat" loading="lazy" decoding="async" data-fallback="💗"></div><div class="memory-caption"><strong>Favorite Chapter</strong><small>Satu lagi cerita yang ingin disimpan ✨</small></div></article>
         </div>
       </div>
     </section>
@@ -482,7 +482,7 @@
   </div>
 
   <!-- Musik tidak autoplay; diputar hanya setelah tombol ON disentuh -->
-  <audio id="birthdayMusic" src="/salman/sertamulia.mp3" preload="none" loop></audio>
+  <audio id="birthdayMusic" src="./salman/sertamulia.mp3" preload="none" loop></audio>
 
   <!-- SURPRISE MODAL -->
   <div class="modal-backdrop hidden" id="surpriseModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
@@ -500,8 +500,8 @@
     /* ============================================================
        PERSONALISASI — NAMA PENERIMA SUDAH DIATUR UNTUK ATILAH ALUNA S.
        Nama penerima ucapan: Atilah Aluna S.
-       Aset galeri: /salman/foto1.jpg s.d. foto4.jpg
-       Musik: /salman/sertamulia.mp3 (manual ON/OFF, tanpa autoplay)
+       Aset galeri: ./salman/foto1.jpg s.d. foto4.jpg
+       Musik: ./salman/sertamulia.mp3 (manual ON/OFF, tanpa autoplay)
        ============================================================ */
     const PERSONAL = {
       partnerName: "Atilah Aluna S.",
@@ -647,7 +647,7 @@
         const emoji = document.createElement("span");
         emoji.textContent = image.dataset.fallback || "🌷";
         const note = document.createElement("small");
-        note.textContent = "Foto belum ditemukan — periksa folder /salman/";
+        note.textContent = "Foto belum ditemukan — periksa folder salman di samping index.html.";
         fallback.append(emoji, note);
         picture.replaceChildren(fallback);
       }
@@ -833,7 +833,7 @@
           showToast("Musik spesial sedang diputar 🎶💗");
         } catch (error) {
           updateMusicControl(false);
-          showToast("Musik belum bisa diputar. Periksa file /salman/sertamulia.mp3.");
+          showToast("Musik belum bisa diputar. Periksa file salman/sertamulia.mp3.");
         }
       }
 
@@ -842,7 +842,7 @@
       birthdayMusic?.addEventListener("ended", () => updateMusicControl(false));
       birthdayMusic?.addEventListener("error", () => {
         updateMusicControl(false);
-        showToast("File musik tidak ditemukan atau formatnya tidak didukung.");
+        showToast("File musik tidak ditemukan, nama/path salah, atau MP3 tidak valid.");
       });
       musicToggle?.addEventListener("click", toggleBirthdayMusic);
       updateMusicControl(false);
