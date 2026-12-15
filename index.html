@@ -140,6 +140,9 @@
     .nav-links a:hover, .nav-links a.active { color: #a83e7c; background: #ffe2f0; }
     .nav-actions { display: flex; align-items: center; gap: 8px; }
     .music-label { font-size: .82rem; font-weight: 800; }
+    .music-toggle { width: auto; min-width: 78px; padding: 0 13px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; border-radius: 999px; font-size: .9rem; font-weight: 900; }
+    .music-toggle.is-playing { color: #fff; border-color: transparent; background: linear-gradient(135deg,#e95eaa,#a982df); box-shadow: 0 8px 20px rgba(216,83,157,.25); }
+    .music-state { font-size: .68rem; letter-spacing: .08em; }
     .menu-toggle { display: none; }
 
     /* Hero */
@@ -188,17 +191,28 @@
     .memories-section { background: linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.46)); }
     .memory-toolbar { display: flex; justify-content: center; align-items: center; gap: 12px; flex-wrap: wrap; margin: -17px 0 30px; }
     .upload-hint { color: #9b7891; font-size: .8rem; text-align: center; }
-    .memory-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 22px; }
+    .memory-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 18px; }
     .memory-card { position: relative; min-height: 305px; padding: 13px; border: 1px solid rgba(255,255,255,.9); border-radius: 25px; background: rgba(255,255,255,.78); box-shadow: var(--shadow-soft); transform: rotate(var(--tilt,0deg)); transition: transform .3s ease, box-shadow .3s ease; overflow: hidden; }
     .memory-card:hover { transform: translateY(-8px) rotate(0); box-shadow: var(--shadow); }
     .memory-picture { position: relative; display: grid; place-items: center; width: 100%; height: 220px; border-radius: 17px; overflow: hidden; background: linear-gradient(145deg,#ffd8e9,#e9dcff 55%,#ffeccc); }
-    .memory-picture img { width: 100%; height: 100%; object-fit: cover; }
+    .memory-picture img { width: 100%; height: 100%; object-fit: cover; display: block; cursor: zoom-in; transition: transform .45s ease; }
+    .memory-card:hover .memory-picture img { transform: scale(1.045); }
     .memory-picture .placeholder-art { display: grid; place-items: center; width: 100%; height: 100%; background: radial-gradient(circle at 28% 24%,rgba(255,255,255,.8) 0 5%,transparent 5.5%), linear-gradient(145deg,#ffd0e5,#dcd1ff 65%,#ffe8d5); }
     .placeholder-art span { font-size: 4rem; filter: drop-shadow(0 10px 10px rgba(148,88,137,.14)); animation: bob 4s ease-in-out infinite; }
     .memory-caption { padding: 14px 8px 5px; text-align: center; }
     .memory-caption strong { display: block; font-size: 1rem; }
     .memory-caption small { display: block; margin-top: 5px; color: #a17d98; font-size: .78rem; }
     .memory-delete { position: absolute; top: 20px; right: 20px; z-index: 3; width: 34px; height: 34px; border: 0; border-radius: 50%; color: #fff; background: rgba(92,56,88,.58); backdrop-filter: blur(8px); }
+    .memory-picture .image-fallback { display: grid; place-items: center; gap: 8px; width: 100%; height: 100%; color: #986084; background: linear-gradient(145deg,#ffd0e5,#dcd1ff 65%,#ffe8d5); font-weight: 800; }
+    .memory-picture .image-fallback span { font-size: 3rem; }
+
+    /* Photo lightbox */
+    .photo-lightbox { position: fixed; inset: 0; z-index: 220; display: grid; place-items: center; padding: 24px; background: rgba(47,28,52,.82); backdrop-filter: blur(12px); animation: fadeIn .2s ease both; }
+    .photo-lightbox.hidden { display: none; }
+    .photo-lightbox-panel { position: relative; width: min(900px,100%); max-height: 92vh; padding: 12px; border: 1px solid rgba(255,255,255,.5); border-radius: 22px; background: rgba(255,255,255,.96); box-shadow: 0 24px 80px rgba(0,0,0,.25); }
+    .photo-lightbox-panel img { display: block; width: 100%; max-height: 76vh; object-fit: contain; border-radius: 14px; background: #f8edf4; }
+    .photo-lightbox-caption { margin: 11px 46px 3px 6px; color: #80536f; text-align: center; font-weight: 850; }
+    .photo-lightbox-close { position: absolute; top: 18px; right: 18px; z-index: 2; width: 42px; height: 42px; color: #fff; background: rgba(80,48,75,.72); border: 1px solid rgba(255,255,255,.55); }
 
     /* Letter */
     .letter-section { overflow: hidden; }
@@ -289,6 +303,7 @@
       .letter-inner { padding: 30px 20px; }
       .final-card { border-radius: 28px; }
       .nav-actions .icon-btn { width: 40px; height: 40px; }
+      .nav-actions .music-toggle { width: auto; min-width: 73px; height: 40px; padding: 0 10px; }
       .brand span:last-child { font-size: .9rem; }
       .intro-card { padding: 37px 22px 29px; border-radius: 29px; }
     }
@@ -333,7 +348,9 @@
         <a href="#wishes">Doa & Harapan</a>
       </nav>
       <div class="nav-actions">
-        <button class="icon-btn" id="musicToggle" aria-label="Putar musik" title="Putar musik">♫</button>
+        <button class="icon-btn music-toggle" id="musicToggle" type="button" aria-label="Nyalakan musik" aria-pressed="false" title="Nyalakan musik">
+          <span class="music-icon" aria-hidden="true">♫</span><span class="music-state" id="musicState">OFF</span>
+        </button>
         <button class="icon-btn menu-toggle" id="menuToggle" aria-label="Buka menu" aria-expanded="false">☰</button>
       </div>
     </div>
@@ -378,7 +395,7 @@
         <div class="section-heading reveal-on-scroll">
           <span class="eyebrow">📸 LITTLE MOMENTS, BIG FEELINGS</span>
           <h2>Our Little <span class="gradient-text">Memories</span></h2>
-          <p>Beberapa momen kecil bisa menjadi kenangan yang besar. Tambahkan foto-foto favorit kalian di sini agar halaman ini terasa lebih personal. 💗</p>
+          <p>Empat potret kenangan spesial sudah disiapkan di sini. Ketuk salah satu foto untuk melihatnya lebih dekat, atau tambahkan foto lain sebagai pelengkap. 💗</p>
         </div>
         <div class="memory-toolbar reveal-on-scroll">
           <label class="btn small" for="photoUpload">＋ Tambahkan Foto</label>
@@ -386,9 +403,10 @@
           <span class="upload-hint">Foto diproses di browser perangkat ini saja, tidak dikirim ke server.</span>
         </div>
         <div class="memory-grid" id="memoryGrid">
-          <article class="memory-card reveal-on-scroll" style="--tilt:-1.5deg"><div class="memory-picture"><div class="placeholder-art"><span>🌷</span></div></div><div class="memory-caption"><strong>Little Happy Things</strong><small>Hal sederhana yang bikin bahagia ♡</small></div></article>
-          <article class="memory-card reveal-on-scroll" style="--tilt:1.2deg"><div class="memory-picture"><div class="placeholder-art"><span>🧸</span></div></div><div class="memory-caption"><strong>Sweetest Moments</strong><small>Kenangan manis yang selalu hangat ✨</small></div></article>
-          <article class="memory-card reveal-on-scroll" style="--tilt:-.8deg"><div class="memory-picture"><div class="placeholder-art"><span>🎀</span></div></div><div class="memory-caption"><strong>Forever Favorite</strong><small>One of my favorite chapters 💞</small></div></article>
+          <article class="memory-card reveal-on-scroll visible" style="--tilt:-1.5deg"><div class="memory-picture"><img src="/salman/foto1.jpg" alt="Kenangan spesial pertama" loading="lazy" decoding="async" data-fallback="🌷"></div><div class="memory-caption"><strong>Little Happy Things</strong><small>Hal sederhana yang bikin bahagia ♡</small></div></article>
+          <article class="memory-card reveal-on-scroll visible" style="--tilt:1.2deg"><div class="memory-picture"><img src="/salman/foto2.jpg" alt="Kenangan spesial kedua" loading="lazy" decoding="async" data-fallback="🧸"></div><div class="memory-caption"><strong>Sweetest Moments</strong><small>Kenangan manis yang selalu hangat ✨</small></div></article>
+          <article class="memory-card reveal-on-scroll visible" style="--tilt:-.8deg"><div class="memory-picture"><img src="/salman/foto3.jpg" alt="Kenangan spesial ketiga" loading="lazy" decoding="async" data-fallback="🎀"></div><div class="memory-caption"><strong>Forever Favorite</strong><small>One of my favorite chapters 💞</small></div></article>
+          <article class="memory-card reveal-on-scroll visible" style="--tilt:1deg"><div class="memory-picture"><img src="/salman/foto4.jpg" alt="Kenangan spesial keempat" loading="lazy" decoding="async" data-fallback="💗"></div><div class="memory-caption"><strong>Favorite Chapter</strong><small>Satu lagi cerita yang ingin disimpan ✨</small></div></article>
         </div>
       </div>
     </section>
@@ -454,6 +472,18 @@
 
   <footer><div class="container">Made with <strong>♡</strong>, a little sparkle, and lots of good wishes · <span data-sender>Aku</span></div></footer>
 
+  <!-- PHOTO LIGHTBOX: ketuk foto pada galeri untuk memperbesar -->
+  <div class="photo-lightbox hidden" id="photoLightbox" role="dialog" aria-modal="true" aria-label="Pratinjau foto">
+    <div class="photo-lightbox-panel">
+      <button class="icon-btn photo-lightbox-close" id="photoLightboxClose" type="button" aria-label="Tutup foto">×</button>
+      <img id="photoLightboxImage" src="" alt="Pratinjau foto kenangan" />
+      <p class="photo-lightbox-caption" id="photoLightboxCaption"></p>
+    </div>
+  </div>
+
+  <!-- Musik tidak autoplay; diputar hanya setelah tombol ON disentuh -->
+  <audio id="birthdayMusic" src="/salman/sertamulia.mp3" preload="none" loop></audio>
+
   <!-- SURPRISE MODAL -->
   <div class="modal-backdrop hidden" id="surpriseModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <div class="modal-card">
@@ -470,6 +500,8 @@
     /* ============================================================
        PERSONALISASI — EDIT BAGIAN INI SAJA UNTUK MENGGANTI NAMA.
        Contoh: partnerName: "Khanza", senderName: "Randi"
+       Aset galeri: /salman/foto1.jpg s.d. foto4.jpg
+       Musik: /salman/sertamulia.mp3 (manual ON/OFF, tanpa autoplay)
        ============================================================ */
     const PERSONAL = {
       partnerName: "Sayang",
@@ -588,7 +620,12 @@
       });
       $("#closeModal")?.addEventListener("click", closeModal);
       modal?.addEventListener("click", event => { if (event.target === modal) closeModal(); });
-      document.addEventListener("keydown", event => { if (event.key === "Escape") closeModal(); });
+      document.addEventListener("keydown", event => {
+        if (event.key === "Escape") {
+          closeModal();
+          closePhotoViewer();
+        }
+      });
       $("#modalAgain")?.addEventListener("click", () => {
         burstConfetti(150);
         showToast("Sending extra birthday sparkles! ✨💗");
@@ -597,6 +634,47 @@
       // Lightweight local photo gallery. Selected photos never leave this browser page.
       const photoUpload = $("#photoUpload");
       const memoryGrid = $("#memoryGrid");
+      const photoLightbox = $("#photoLightbox");
+      const photoLightboxImage = $("#photoLightboxImage");
+      const photoLightboxCaption = $("#photoLightboxCaption");
+
+      function setImageFallback(image) {
+        const picture = image.closest(".memory-picture");
+        if (!picture || picture.dataset.fallbackApplied === "true") return;
+        picture.dataset.fallbackApplied = "true";
+        const fallback = document.createElement("div");
+        fallback.className = "image-fallback";
+        const emoji = document.createElement("span");
+        emoji.textContent = image.dataset.fallback || "🌷";
+        const note = document.createElement("small");
+        note.textContent = "Foto belum ditemukan — periksa folder /salman/";
+        fallback.append(emoji, note);
+        picture.replaceChildren(fallback);
+      }
+
+      $$(".memory-picture img").forEach(image => {
+        image.addEventListener("error", () => setImageFallback(image), { once: true });
+      });
+
+      function closePhotoViewer() {
+        photoLightbox?.classList.add("hidden");
+        if (photoLightboxImage) photoLightboxImage.src = "";
+      }
+      memoryGrid?.addEventListener("click", event => {
+        const image = event.target.closest(".memory-picture img");
+        if (!image || !photoLightbox || !photoLightboxImage) return;
+        const card = image.closest(".memory-card");
+        const caption = card?.querySelector(".memory-caption strong")?.textContent || "Our Little Memories ♡";
+        photoLightboxImage.src = image.currentSrc || image.src;
+        photoLightboxImage.alt = image.alt || caption;
+        if (photoLightboxCaption) photoLightboxCaption.textContent = caption;
+        photoLightbox.classList.remove("hidden");
+      });
+      $("#photoLightboxClose")?.addEventListener("click", closePhotoViewer);
+      photoLightbox?.addEventListener("click", event => {
+        if (event.target === photoLightbox) closePhotoViewer();
+      });
+
       const MAX_PHOTOS = 6;
       const MAX_FILE_BYTES = 5 * 1024 * 1024;
       let uploadedCount = 0;
@@ -627,6 +705,9 @@
           const image = document.createElement("img");
           image.src = url;
           image.alt = "Foto kenangan yang ditambahkan";
+          image.loading = "lazy";
+          image.decoding = "async";
+          image.addEventListener("error", () => setImageFallback(image), { once: true });
           const remove = document.createElement("button");
           remove.className = "memory-delete";
           remove.type = "button";
@@ -722,57 +803,49 @@
         else { confettiRunning = false; ctx.clearRect(0, 0, window.innerWidth, window.innerHeight); cancelAnimationFrame(confettiFrame); }
       }
 
-      // Original, minimal Web Audio birthday melody. Starts only after user action.
-      let audioContext = null;
-      let musicTimer = null;
-      let musicOn = false;
-      let noteIndex = 0;
-      const melody = [523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 783.99, 698.46, 523.25, 587.33, 659.25, 523.25];
-      function playNote(frequency, startAt, duration) {
-        if (!audioContext) return;
-        const oscillator = audioContext.createOscillator();
-        const gain = audioContext.createGain();
-        oscillator.type = "sine";
-        oscillator.frequency.setValueAtTime(frequency, startAt);
-        gain.gain.setValueAtTime(.0001, startAt);
-        gain.gain.exponentialRampToValueAtTime(.055, startAt + .025);
-        gain.gain.exponentialRampToValueAtTime(.0001, startAt + duration);
-        oscillator.connect(gain); gain.connect(audioContext.destination);
-        oscillator.start(startAt); oscillator.stop(startAt + duration + .03);
+      // Musik MP3 milik pengguna. Tidak ada autoplay; status awal selalu OFF.
+      const birthdayMusic = $("#birthdayMusic");
+      const musicToggle = $("#musicToggle");
+      const musicState = $("#musicState");
+
+      function updateMusicControl(isPlaying) {
+        if (!musicToggle) return;
+        musicToggle.classList.toggle("is-playing", isPlaying);
+        musicToggle.setAttribute("aria-pressed", String(isPlaying));
+        musicToggle.setAttribute("aria-label", isPlaying ? "Matikan musik" : "Nyalakan musik");
+        musicToggle.title = isPlaying ? "Matikan musik" : "Nyalakan musik";
+        if (musicState) musicState.textContent = isPlaying ? "ON" : "OFF";
       }
-      async function startMusic() {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) { showToast("Browser ini belum mendukung pemutar musik."); return; }
+
+      async function toggleBirthdayMusic() {
+        if (!birthdayMusic) {
+          showToast("Elemen musik tidak ditemukan.");
+          return;
+        }
+        if (!birthdayMusic.paused) {
+          birthdayMusic.pause();
+          showToast("Musik dimatikan. ♡");
+          return;
+        }
         try {
-          audioContext = audioContext || new AudioCtx();
-          if (audioContext.state === "suspended") await audioContext.resume();
-          musicOn = true;
-          $("#musicToggle").textContent = "♫♪";
-          $("#musicToggle").setAttribute("aria-label", "Matikan musik");
-          showToast("Birthday melody is playing 🎶");
-          playNote(melody[noteIndex % melody.length], audioContext.currentTime, .34);
-          noteIndex++;
-          musicTimer = window.setInterval(() => {
-            if (!audioContext || !musicOn) return;
-            playNote(melody[noteIndex % melody.length], audioContext.currentTime, .34);
-            if (noteIndex % 4 === 0) playNote(melody[(noteIndex + 2) % melody.length] / 2, audioContext.currentTime + .02, .48);
-            noteIndex++;
-          }, 390);
+          // Pemutaran hanya dimulai dari klik/tap pengguna, sesuai kebijakan browser HP.
+          await birthdayMusic.play();
+          showToast("Musik spesial sedang diputar 🎶💗");
         } catch (error) {
-          musicOn = false;
-          showToast("Musik belum bisa diputar di browser ini.");
+          updateMusicControl(false);
+          showToast("Musik belum bisa diputar. Periksa file /salman/sertamulia.mp3.");
         }
       }
-      function stopMusic() {
-        musicOn = false;
-        window.clearInterval(musicTimer);
-        musicTimer = null;
-        if (audioContext && audioContext.state === "running") audioContext.suspend();
-        $("#musicToggle").textContent = "♫";
-        $("#musicToggle").setAttribute("aria-label", "Putar musik");
-        showToast("Musik dijeda. ♡");
-      }
-      $("#musicToggle")?.addEventListener("click", () => musicOn ? stopMusic() : startMusic());
+
+      birthdayMusic?.addEventListener("play", () => updateMusicControl(true));
+      birthdayMusic?.addEventListener("pause", () => updateMusicControl(false));
+      birthdayMusic?.addEventListener("ended", () => updateMusicControl(false));
+      birthdayMusic?.addEventListener("error", () => {
+        updateMusicControl(false);
+        showToast("File musik tidak ditemukan atau formatnya tidak didukung.");
+      });
+      musicToggle?.addEventListener("click", toggleBirthdayMusic);
+      updateMusicControl(false);
 
       // Make all internal anchor navigation smooth while respecting reduced motion.
       $$('a[href^="#"]').forEach(anchor => anchor.addEventListener("click", event => {
